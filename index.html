@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.77</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.78</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root {
   --ink: #16181d;
@@ -914,6 +914,9 @@ body {
   padding: 10px 0 2px;
   touch-action: none;
   cursor: grab;
+}
+.slide > .rh {
+  touch-action: none;
 }
 .tabs span {
   flex: 1;
@@ -4385,6 +4388,7 @@ body.nodemo #demo {
 </head>
 <body><div id="demo"></div><div id="wrap"><div class="ph" id="ph"></div></div>
 <script>
+// v1.78 — 추천 지도 아래 창(2026-12-19): 「추천 리스트」 줄을 끌어도 창이 올라오고 내려감(전에는 맨 위 가는 손잡이 16px만 됨). 손잡이를 톡 누르면 창이 올라온 뒤 같은 누름이 새 카드에 떨어져 식당 상세로 넘어가던 것 막음
 // v1.77 — 스크롤해도 머리말 고정(2026-12-19): 홈 머리말(로고 · 알림)과 초대장 머리말이 내용과 같이 올라가던 것을 고정. 초대장 머리말은 리본 그림 위라 처음엔 투명, 내리면 흰 바탕
 // v1.76 — 가상 친구 알림 간격(2026-12-19): 시연 진행 4.5초 → 9초마다, 알림은 3.5초 → 2.5초 떠 있음. 휴대폰에서 알림이 거의 쉬지 않고 떠서 위 머리말을 계속 가리던 것을 고침(손으로 띄운 안내 알림은 3.5초 그대로)
 // v1.75 — 문구 점검(2026-12-19): 제출 PDF에 실리지 않은 화면 · 창의 문구만 고침. 홈(모임 없음) 「어떠신가요?」 → 「어때요?」, 초대 링크 창 「만들어졌어요」 → 「만들었어요」, 「찜 수정하기」 → 「찜 바꾸기」, 모임 닫기 창 「닫기」 → 「모임 닫기」, 불러오는 중 「예약하는 중입니다」 → 「예약하는 중이에요」
@@ -8202,7 +8206,9 @@ render();
   const MH = { half: 250, one: 380, peek: 500 };
   let mg = null;
   document.addEventListener('pointerdown', e => {
-    const g = e.target.closest('#grab');
+    // v1.78 — 손잡이(#grab)뿐 아니라 「추천 리스트」 줄에서도 끌 수 있게(그 줄의 버튼은 제외)
+    const g =
+      e.target.closest('#grab') || (!e.target.closest('[data-a]') && e.target.closest('.slide > .rh'));
     const m = document.querySelector('#sc .map.big');
     if (!g || !m) return;
     try {
@@ -8221,10 +8227,20 @@ render();
     mg.hist.push([performance.now(), h]);
     if (mg.hist.length > 12) mg.hist.shift();
   });
+  // v1.78 — 손잡이를 놓은 뒤 따라오는 click이 새로 그려진 카드에 떨어져 식당 상세로 넘어가던 것 막기
+  const eatClick = () => {
+    const f = e => {
+      e.stopPropagation();
+      e.preventDefault();
+    };
+    document.addEventListener('click', f, true);
+    setTimeout(() => document.removeEventListener('click', f, true), 400);
+  };
   const mEnd = () => {
     if (!mg) return;
     const g = mg;
     mg = null;
+    eatClick();
     const h = g.m.offsetHeight,
       v = vel(g.hist),
       sp = S.sp || 'peek';
