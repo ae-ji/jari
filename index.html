@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.76</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.77</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root {
   --ink: #16181d;
@@ -4364,10 +4364,28 @@ body.nodemo #demo {
     filter: brightness(0.95);
   }
 }
+/* v1.77 — 스크롤해도 위 머리말 고정: 홈 머리말(빨강) · 초대장 머리말(스크롤하면 흰 바탕) */
+.h7hd {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #9e2b34;
+}
+.inv .hd2.tr {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  transition: background-color 0.15s;
+}
+.inv .hd2.tr.stk {
+  background: #fff;
+  box-shadow: 0 1px 0 #efefef;
+}
 </style>
 </head>
 <body><div id="demo"></div><div id="wrap"><div class="ph" id="ph"></div></div>
 <script>
+// v1.77 — 스크롤해도 머리말 고정(2026-12-19): 홈 머리말(로고 · 알림)과 초대장 머리말이 내용과 같이 올라가던 것을 고정. 초대장 머리말은 리본 그림 위라 처음엔 투명, 내리면 흰 바탕
 // v1.76 — 가상 친구 알림 간격(2026-12-19): 시연 진행 4.5초 → 9초마다, 알림은 3.5초 → 2.5초 떠 있음. 휴대폰에서 알림이 거의 쉬지 않고 떠서 위 머리말을 계속 가리던 것을 고침(손으로 띄운 안내 알림은 3.5초 그대로)
 // v1.75 — 문구 점검(2026-12-19): 제출 PDF에 실리지 않은 화면 · 창의 문구만 고침. 홈(모임 없음) 「어떠신가요?」 → 「어때요?」, 초대 링크 창 「만들어졌어요」 → 「만들었어요」, 「찜 수정하기」 → 「찜 바꾸기」, 모임 닫기 창 「닫기」 → 「모임 닫기」, 불러오는 중 「예약하는 중입니다」 → 「예약하는 중이에요」
 // v1.74 — 예약한 뒤 홈 카드: 예약하면 선택이 끝난 것이므로 「선택 완료 N / N명」, 막대 끝까지, 「N명 남음」 없음
@@ -8400,5 +8418,15 @@ render();
     });
   };
 })();
+// v1.77 — 초대장 머리말: 내려 보면 흰 바탕(리본 그림 위에서는 투명 그대로)
+document.addEventListener(
+  'scroll',
+  e => {
+    if (e.target.id !== 'sc') return;
+    const h = e.target.querySelector('.inv .hd2.tr');
+    if (h) h.classList.toggle('stk', e.target.scrollTop > 0);
+  },
+  true
+);
 </script>
 </body></html>
