@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.65</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.68</title>
 <style>
 :root {
   --ink: #16181d;
@@ -3496,11 +3496,11 @@ body.nodemo #demo {
   font-weight: 700;
 }
 .nsn {
-  margin-top: 6px;
+  margin-top: 10px;
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.3;
   color: #868686;
@@ -3509,8 +3509,13 @@ body.nodemo #demo {
   font-weight: 600;
   color: #1a1a1a;
 }
+.nsn b.nsh {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 3px;
+}
 .nsbt2 {
-  margin-top: 16px;
+  margin-top: 11px;
 }
 /* v1.21 창 안 설명 글자 = gray-500 (라벨 · 조건 창 소제목은 그대로) */
 .sheet div.s:not(.btn) {
@@ -4362,6 +4367,9 @@ body.nodemo #demo {
 </head>
 <body><div id="demo"></div><div id="wrap"><div class="ph" id="ph"></div></div>
 <script>
+// v1.68 — 초대받은 사람: 「완료하기」 뒤 버튼 줄이 [홈으로 이동 | 찜 수정하기]로 바뀜. 「찜 수정하기」나 찜 아이콘을 누르면 완료가 풀리고 버튼이 「저장하기」로 바뀌어 다시 저장
+// v1.67 — 찜 없이 예약 창 안내 글: 스크린 RECO-01-S2처럼 제목 줄 14px, 설명 13px, 제목과 설명 사이 8px(설명끼리는 5px), 묶음 위 20px · 아래 버튼까지 21px
+// v1.66 — 로그인 창: 스크린 INVT-01-S1처럼 「다른 이메일로 로그인하기」 버튼(테두리형)을 아래에 추가
 // v1.65 — 맞춤법: 진행돼요 · 수락했어요 · 확인할 수 있어요 · 표시돼요
 // v1.64 — 안 쓰는 옛 코드 삭제(옛 식당 선택 · 다른 식당 화면, 옛 버튼 줄의 안 쓰는 부분) · 식당 상세 아래 버튼을 「찜하기」 하나로
 // v1.63 — 모임 만들기: 「정하지 않으면 모임 전날 21:00에 정해져요.」를 스크린 MEET-01처럼 버튼 바로 위에(아래 버튼 줄 안, 12px #5D5D5D). 전에는 버튼 줄에 가려졌음
@@ -4767,7 +4775,7 @@ function fixB(fin, allFin, mine) {
     two = (a, b) =>
       `<div class="two">${[a, b].map(([t, d, s]) => `<div class="btn${s ? ' s' : ''}" style="margin-top:0" data-a="${d}">${t}</div>`).join('')}</div>`,
     fb = () =>
-      `<div class="btn${me().fin || !mine ? ' s off' : ''}" ${me().fin || !mine ? '' : 'data-a="fin"'}>${me().fin ? '완료했어요' : '완료하기'}</div>`,
+      `<div class="btn${me().fin || !mine ? ' s off' : ''}" ${me().fin || !mine ? '' : 'data-a="fin"'}>${me().fin ? '완료했어요' : S.refin ? '저장하기' : '완료하기'}</div>`,
     why = S.over ? '기한이 지났어요' : '모두 선택을 완료했어요',
     hn = esc(host().name),
     tk = esc(S.taker || ''),
@@ -4797,7 +4805,11 @@ function fixB(fin, allFin, mine) {
       `<div class="btn s off">${S.role === 'guest' ? '수락하고 예약하기' : '예약하기'}</div>`
     );
   if (S.role === 'guest') {
-    if (!S.ask) return L(`${why} · ${hn}님에게 예약하라고 알렸어요`) + fb();
+    if (!S.ask)
+      return (
+        L(`${why} · ${hn}님에게 예약하라고 알렸어요`) +
+        (me().fin ? two(['홈으로 이동', 'go:home', 1], ['찜 수정하기', 'refin']) : fb())
+      );
     return (
       L(`${hn}님이 예약을 부탁했어요. 수락하면 예약이 진행돼요.`) +
       `<div class="btn" data-a="sheet:take">수락하고 예약하기</div>`
@@ -5251,6 +5263,7 @@ const SH = {
     `<div class="t" style="flex:1">카카오계정으로 계속할까요?</div>` +
     `<span data-a="sheet:">${XX}</span></div><div class="s">로그인하면 다음 모임에서 다시 넣지 않아도 되고, 바뀐 내용을 알려 드려요.</div>` +
     `<div class="btn" style="margin-top:0" data-a="login">카카오계정으로 계속하기</div>` +
+    `<div class="btn s" style="margin-top:-2px" data-a="login">다른 이메일로 로그인하기</div>` +
     `<div class="s" style="text-align:center">시연용 — 실제 로그인은 일어나지 않아요</div>`,
   conds: () => {
     const l = condList(),
@@ -5957,7 +5970,10 @@ function act0(k, v, m) {
     i < 0 ? l.push(S.me) : l.splice(i, 1);
     if (me() && me().fin) {
       me().fin = false;
-      toast('찜을 바꿔서 선택 완료가 풀렸어요. 다시 「완료하기」를 눌러 주세요.');
+      if (S.role === 'guest') {
+        S.refin = true;
+        toast('찜을 바꿨어요. 「저장하기」를 눌러 다시 저장해 주세요.');
+      } else toast('찜을 바꿔서 선택 완료가 풀렸어요. 다시 「완료하기」를 눌러 주세요.');
     }
   } else if (k === 'link') {
     if (/^https?:\/\/\S+\.\S+/.test(S.link.trim())) {
@@ -6014,8 +6030,12 @@ function act0(k, v, m) {
     S.people.forEach(p => (p.fin = false));
     note(g + '의 자리가 없어져 다시 정해요.');
     S.scr = 'reco';
+  } else if (k === 'refin') {
+    me().fin = false;
+    S.refin = true;
   } else if (k === 'fin') {
     me().fin = true;
+    S.refin = false;
     finNote(S.me);
     finChk();
   } else if (k === 'ask') {
@@ -6831,10 +6851,16 @@ const fixB0 = fixB;
 fixB = function (fin, allFin, mine) {
   if (notReady()) {
     const off = me().fin || !mine;
+    if (S.role === 'guest' && me().fin)
+      return (
+        stRow() +
+        `<div class="two"><div class="btn s" style="margin-top:0" data-a="go:home">홈으로 이동</div>` +
+        `<div class="btn" style="margin-top:0" data-a="refin">찜 수정하기</div></div>`
+      );
     return (
       stRow() +
       (`<div class="two"><div class="btn s" style="margin-top:0" data-a="sheet:addc">조건 추가</div>` +
-        `<div class="btn${off ? ' off' : ''}" style="margin-top:0" ${off ? '' : 'data-a="fin"'}>${me().fin ? '완료했어요' : '완료하기'}</div></div>`)
+        `<div class="btn${off ? ' off' : ''}" style="margin-top:0" ${off ? '' : 'data-a="fin"'}>${me().fin ? '완료했어요' : S.refin ? '저장하기' : '완료하기'}</div></div>`)
     );
   }
   return fixB0(fin, allFin, mine).replace(
@@ -7300,7 +7326,7 @@ SH.early = () => {
   const L = [];
   if (auto)
     L.push(
-      `<b>${myZ.length ? '내가 찜한 곳(' + esc(myZ.join(' · ')) + ')이 아니에요.' : '이 식당에 내 찜이 없어요.'}</b>`,
+      `<b class="nsh">${myZ.length ? '내가 찜한 곳(' + esc(myZ.join(' · ')) + ')이 아니에요.' : '이 식당에 내 찜이 없어요.'}</b>`,
       '예약을 진행하면 자동으로 찜과 선택이 완료로 표시돼요.'
     );
   if (isTop) {
