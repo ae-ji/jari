@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.75</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.76</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root {
   --ink: #16181d;
@@ -4368,6 +4368,7 @@ body.nodemo #demo {
 </head>
 <body><div id="demo"></div><div id="wrap"><div class="ph" id="ph"></div></div>
 <script>
+// v1.76 — 가상 친구 알림 간격(2026-12-19): 시연 진행 4.5초 → 9초마다, 알림은 3.5초 → 2.5초 떠 있음. 휴대폰에서 알림이 거의 쉬지 않고 떠서 위 머리말을 계속 가리던 것을 고침(손으로 띄운 안내 알림은 3.5초 그대로)
 // v1.75 — 문구 점검(2026-12-19): 제출 PDF에 실리지 않은 화면 · 창의 문구만 고침. 홈(모임 없음) 「어떠신가요?」 → 「어때요?」, 초대 링크 창 「만들어졌어요」 → 「만들었어요」, 「찜 수정하기」 → 「찜 바꾸기」, 모임 닫기 창 「닫기」 → 「모임 닫기」, 불러오는 중 「예약하는 중입니다」 → 「예약하는 중이에요」
 // v1.74 — 예약한 뒤 홈 카드: 예약하면 선택이 끝난 것이므로 「선택 완료 N / N명」, 막대 끝까지, 「N명 남음」 없음
 // v1.73 — Pretendard 웹폰트를 불러옴(v1.3.9 고정). 글꼴이 깔려 있지 않은 휴대폰 · PC에서도 시안과 같은 글꼴로 보이게
@@ -4753,7 +4754,7 @@ const note = t => {
         e.classList.add('out');
         setTimeout(() => e.remove(), 220);
       }
-    }, 3500)
+    }, 2500)
   };
 };
 const finNote = n => {
@@ -5577,7 +5578,7 @@ function sim() {
     if (s2 && !S.pin) s2.scrollTop = sy;
   }
 }
-setInterval(sim, 4500);
+setInterval(sim, 9000);
 const SC = () =>
   document.getElementById('sc') || {
     scrollTop: 0,
