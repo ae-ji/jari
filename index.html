@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.80</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.77</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root {
   --ink: #16181d;
@@ -8,6 +8,15 @@
   --bg: #f1f2f5;
   --fill: #eceef2;
   --dark: #3d4553;
+}
+/* v1.77 — 양옆 여백: 휴대폰 폭 390 이상은 20px, 그 밑은 16px */
+:root {
+  --gx: 16px;
+}
+@media (min-width: 390px) and (max-width: 500px) {
+  :root {
+    --gx: 20px;
+  }
 }
 * {
   box-sizing: border-box;
@@ -479,7 +488,7 @@ th {
   margin-top: -4px;
 }
 .dock {
-  margin: auto -16px -16px;
+  margin: auto calc(-1 * var(--gx)) -16px;
   border-top: 1.5px solid var(--ink);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -605,7 +614,7 @@ th {
   bottom: 0;
   background: #fff;
   border-radius: 20px 20px 0 0;
-  padding: 10px 16px 18px;
+  padding: 10px var(--gx) 18px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -806,8 +815,8 @@ body {
 .fixb {
   position: sticky;
   bottom: 0;
-  margin: auto -16px -16px;
-  padding: 10px 16px 16px;
+  margin: auto calc(-1 * var(--gx)) -16px;
+  padding: 10px var(--gx) 16px;
   background: #fff;
   border-top: 1px solid var(--line);
 }
@@ -877,7 +886,7 @@ body {
   top: var(--dt, 0px);
   background: #fff;
   z-index: 2;
-  margin: 0 -16px;
+  margin: 0 calc(-1 * var(--gx));
   border-bottom: 1px solid var(--line);
 }
 .tabs span.on {
@@ -896,13 +905,13 @@ body {
   height: 400px;
   border-radius: 0;
   border-width: 0 0 1px;
-  margin: -10px -16px 0;
+  margin: -10px calc(-1 * var(--gx)) 0;
   width: auto;
 }
 .slide {
   position: relative;
-  margin: -34px -16px 0;
-  padding: 0 16px;
+  margin: -34px calc(-1 * var(--gx)) 0;
+  padding: 0 var(--gx);
   background: #fff;
   border-radius: 20px 20px 0 0;
   border-top: 1.5px solid var(--ink);
@@ -930,8 +939,8 @@ body {
 .sc {
   flex-wrap: nowrap;
   overflow-x: auto;
-  margin: 0 -16px;
-  padding: 0 16px !important;
+  margin: 0 calc(-1 * var(--gx));
+  padding: 0 var(--gx) !important;
   scrollbar-width: none;
 }
 .sc::-webkit-scrollbar {
@@ -943,11 +952,11 @@ body {
 .car {
   display: flex;
   gap: 10px;
-  margin: 0 -16px;
-  padding: 0 16px;
+  margin: 0 calc(-1 * var(--gx));
+  padding: 0 var(--gx);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-padding: 0 16px;
+  scroll-padding: 0 var(--gx);
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   align-items: flex-start;
@@ -1150,7 +1159,7 @@ body {
   justify-content: space-between;
 }
 .kti {
-  margin: auto -16px -16px;
+  margin: auto calc(-1 * var(--gx)) -16px;
   background: #fff;
   display: flex;
   align-items: center;
@@ -1183,7 +1192,7 @@ body {
 
 .hero {
   position: relative;
-  margin: 0 -16px;
+  margin: 0 calc(-1 * var(--gx));
 }
 .hero .img {
   border-radius: 0;
@@ -1218,7 +1227,7 @@ body {
   top: var(--dt, 0px);
   height: 0;
   z-index: 3;
-  margin: 0 -16px;
+  margin: 0 calc(-1 * var(--gx));
 }
 .dhi {
   display: none;
@@ -1231,7 +1240,7 @@ body {
 }
 .dhi .bar {
   border: 0;
-  padding: 10px 16px 2px;
+  padding: 10px var(--gx) 2px;
   justify-content: flex-start;
   gap: 8px;
 }
@@ -1250,8 +1259,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin: 0 -16px;
-  padding: 0 16px 10px;
+  margin: 0 calc(-1 * var(--gx));
+  padding: 0 var(--gx) 10px;
   scrollbar-width: none;
 }
 .sl::-webkit-scrollbar {
@@ -1611,7 +1620,7 @@ body.nodemo #demo {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 10px 16px 16px;
+  padding: 10px var(--gx) 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1751,7 +1760,7 @@ body.nodemo #demo {
   display: flex;
   align-items: center;
   height: 56px;
-  margin: -10px -16px 0;
+  margin: -10px calc(-1 * var(--gx)) 0;
   padding: 0 8px 0 20px;
   background: #fff;
 }
@@ -1922,8 +1931,8 @@ body.nodemo #demo {
   display: flex;
   gap: 12px;
   overflow-x: auto;
-  margin: 0 -16px;
-  padding: 0 16px 8px;
+  margin: 0 calc(-1 * var(--gx));
+  padding: 0 var(--gx) 8px;
   scrollbar-width: none;
 }
 .h6rw::-webkit-scrollbar {
@@ -1969,7 +1978,7 @@ body.nodemo #demo {
   grid-template-columns: repeat(5, 1fr);
   align-items: start;
   height: 84px;
-  margin: auto -16px -16px;
+  margin: auto calc(-1 * var(--gx)) -16px;
   padding-top: 10px;
   background: #fff;
   border-top: 1px solid #efefef;
@@ -2024,7 +2033,7 @@ body.nodemo #demo {
   grid-template-columns: 44px 1fr 44px;
   align-items: center;
   height: 52px;
-  margin: 0 -16px;
+  margin: 0 calc(-1 * var(--gx));
   padding: 0 6px;
   background: #fff;
 }
@@ -2265,7 +2274,7 @@ body.nodemo #demo {
 }
 .sheet {
   border-radius: 20px 20px 0 0;
-  padding: 18px 16px 20px;
+  padding: 18px var(--gx) 20px;
 }
 .sheet .grab {
   display: none;
@@ -2510,13 +2519,13 @@ body.nodemo #demo {
 /* 초대장 */
 .inv {
   position: relative;
-  margin: 0 -16px;
-  padding: 0 16px 4px;
+  margin: 0 calc(-1 * var(--gx));
+  padding: 0 var(--gx) 4px;
 }
 .inv::before {
   content: "";
   position: absolute;
-  right: 67px;
+  right: calc(var(--gx) + 51px);
   top: 0;
   width: 3px;
   height: 344px;
@@ -2533,7 +2542,7 @@ body.nodemo #demo {
 }
 .inv .rib {
   position: absolute;
-  right: 18px;
+  right: calc(var(--gx) + 2px);
   top: 52px;
   width: 101px;
   height: 94px;
@@ -2722,7 +2731,7 @@ body.nodemo #demo {
 }
 /* 상세보기 */
 .dhero {
-  margin: 0 -16px;
+  margin: 0 calc(-1 * var(--gx));
   height: 280px;
   background: var(--fill) center/cover no-repeat;
 }
@@ -2910,8 +2919,8 @@ body.nodemo #demo {
   line-height: 1.5;
 }
 .rbt {
-  margin: 0 -16px;
-  padding: 0 16px 20px;
+  margin: 0 calc(-1 * var(--gx));
+  padding: 0 var(--gx) 20px;
   background: linear-gradient(#ffecf1, #fff);
 }
 .rbt .t1 {
@@ -2957,8 +2966,8 @@ body.nodemo #demo {
   border-color: var(--dark);
 }
 .gsec {
-  margin: 6px -16px 0;
-  padding: 14px 16px 16px;
+  margin: 6px calc(-1 * var(--gx)) 0;
+  padding: 14px var(--gx) 16px;
   background: var(--fill);
   display: flex;
   flex-direction: column;
@@ -2994,8 +3003,8 @@ body.nodemo #demo {
   display: none;
 }
 .dnw {
-  margin: -10px -16px 0;
-  padding: 0 16px 4px;
+  margin: -10px calc(-1 * var(--gx)) 0;
+  padding: 0 var(--gx) 4px;
   background: linear-gradient(var(--bluebg), var(--fill));
 }
 .dnw .bq {
@@ -3046,7 +3055,7 @@ body.nodemo #demo {
 }
 .h7 {
   position: relative;
-  margin: 0 -16px -16px;
+  margin: 0 calc(-1 * var(--gx)) -16px;
   background: #fff;
   display: flex;
   flex-direction: column;
@@ -3066,7 +3075,7 @@ body.nodemo #demo {
   align-items: center;
   justify-content: space-between;
   height: 60px;
-  padding-left: 16px;
+  padding-left: var(--gx);
 }
 .h7hd .h7lg {
   font-size: 24px;
@@ -3100,7 +3109,7 @@ body.nodemo #demo {
 }
 .h7tt {
   position: relative;
-  margin: 6px 16px 0;
+  margin: 6px var(--gx) 0;
   font-size: 22px;
   font-weight: 700;
   line-height: 1.5;
@@ -3109,7 +3118,7 @@ body.nodemo #demo {
 }
 .h7cd {
   position: relative;
-  margin: 19px 16px 0;
+  margin: 19px var(--gx) 0;
   height: 142px;
   box-sizing: border-box;
   background: #fff;
@@ -3228,7 +3237,7 @@ body.nodemo #demo {
 }
 .h7cg {
   position: relative;
-  margin: 30px 16px 0;
+  margin: 30px var(--gx) 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -3277,7 +3286,7 @@ body.nodemo #demo {
 }
 .h7bn {
   position: relative;
-  margin: 30px 16px 0;
+  margin: 30px var(--gx) 0;
   height: 120px;
   border-radius: 12px;
   background: center/cover no-repeat;
@@ -3329,7 +3338,7 @@ body.nodemo #demo {
   justify-content: space-between;
   height: 48px;
   margin-top: 24px;
-  padding-left: 16px;
+  padding-left: var(--gx);
   cursor: pointer;
 }
 .h7lr b {
@@ -3348,7 +3357,7 @@ body.nodemo #demo {
   grid-template-columns: 1fr 1fr;
   column-gap: 7px;
   row-gap: 31px;
-  margin: 12px 16px 0;
+  margin: 12px var(--gx) 0;
 }
 .h7cv {
   cursor: pointer;
@@ -4309,8 +4318,8 @@ body.nodemo #demo {
   position: sticky;
   bottom: 0;
   z-index: 3;
-  margin: auto -16px -16px;
-  padding: 12px 16px 16px;
+  margin: auto calc(-1 * var(--gx)) -16px;
+  padding: 12px var(--gx) 16px;
   background: #fff;
 }
 .sheet.xo,
@@ -4388,10 +4397,13 @@ body.nodemo #demo {
 </head>
 <body><div id="demo"></div><div id="wrap"><div class="ph" id="ph"></div></div>
 <script>
-// v1.80 — 휴대폰 폭 맞춤(2026-12-19): 375 기준 고정값 두 곳을 폭 따라가게. 초대장 리본 · 세로 줄은 왼쪽 305 · 256px → 오른쪽 67 · 18px 기준(375에선 그대로), 홈 「이번 주 모임하기 좋은 곳」 카드는 168px 두 칸 → 반반(간격 7px), 사진은 168:125 비율 유지
-// v1.79 — 글자 최소 12px(2026-12-19): 10 · 11 · 11.5px로 쓰던 곳(단톡방 날짜 · 시각 · 하단 문구, 알림 숫자 배지, 「나」 배지, 홈 배너 쪽수, 아래 탭 이름, 필수 · 선택 표시 등)을 모두 12px로. 점검용 화면 바로 가기 목록만 제외
-// v1.78 — 추천 지도 아래 창(2026-12-19): 「추천 리스트」 줄을 끌어도 창이 올라오고 내려감(전에는 맨 위 가는 손잡이 16px만 됨). 손잡이를 톡 누르면 창이 올라온 뒤 같은 누름이 새 카드에 떨어져 식당 상세로 넘어가던 것 막음
-// v1.77 — 스크롤해도 머리말 고정(2026-12-19): 홈 머리말(로고 · 알림)과 초대장 머리말이 내용과 같이 올라가던 것을 고정. 초대장 머리말은 리본 그림 위라 처음엔 투명, 내리면 흰 바탕
+// v1.77 (2026-12-19, 한 번에 반영) — 아이폰 테스트 뒤 고친 것 다섯 가지:
+//   ① 스크롤해도 머리말 고정(2026-12-19): 홈 머리말(로고 · 알림)과 초대장 머리말이 내용과 같이 올라가던 것을 고정. 초대장 머리말은 리본 그림 위라 처음엔 투명, 내리면 흰 바탕
+//   ② 추천 지도 아래 창(2026-12-19): 「추천 리스트」 줄을 끌어도 창이 올라오고 내려감(전에는 맨 위 가는 손잡이 16px만 됨). 손잡이를 톡 누르면 창이 올라온 뒤 같은 누름이 새 카드에 떨어져 식당 상세로 넘어가던 것 막음
+//   ③ 글자 최소 12px(2026-12-19): 10 · 11 · 11.5px로 쓰던 곳(단톡방 날짜 · 시각 · 하단 문구, 알림 숫자 배지, 「나」 배지, 홈 배너 쪽수, 아래 탭 이름, 필수 · 선택 표시 등)을 모두 12px로. 점검용 화면 바로 가기 목록만 제외
+//   ④ 휴대폰 폭 맞춤(2026-12-19): 375 기준 고정값 두 곳을 폭 따라가게. 초대장 리본 · 세로 줄은 왼쪽 305 · 256px → 오른쪽 67 · 18px 기준(375에선 그대로), 홈 「이번 주 모임하기 좋은 곳」 카드는 168px 두 칸 → 반반(간격 7px), 사진은 168:125 비율 유지
+//   ⑤ 양옆 여백: 폭 390 이상(아이폰 14 · 14 Pro 등)은 20px, 그 밑은 16px. 여백은 --gx 하나로 관리(끝까지 차는 머리말 · 지도 · 아래 줄은 그대로 끝까지). 카카오톡 공유 시트만 카톡 모양대로 16px
+//   (v1.76 가상 친구 알림 간격은 이미 main에 반영됨)
 // v1.76 — 가상 친구 알림 간격(2026-12-19): 시연 진행 4.5초 → 9초마다, 알림은 3.5초 → 2.5초 떠 있음. 휴대폰에서 알림이 거의 쉬지 않고 떠서 위 머리말을 계속 가리던 것을 고침(손으로 띄운 안내 알림은 3.5초 그대로)
 // v1.75 — 문구 점검(2026-12-19): 제출 PDF에 실리지 않은 화면 · 창의 문구만 고침. 홈(모임 없음) 「어떠신가요?」 → 「어때요?」, 초대 링크 창 「만들어졌어요」 → 「만들었어요」, 「찜 수정하기」 → 「찜 바꾸기」, 모임 닫기 창 「닫기」 → 「모임 닫기」, 불러오는 중 「예약하는 중입니다」 → 「예약하는 중이에요」
 // v1.74 — 예약한 뒤 홈 카드: 예약하면 선택이 끝난 것이므로 「선택 완료 N / N명」, 막대 끝까지, 「N명 남음」 없음
@@ -8208,7 +8220,7 @@ render();
   const MH = { half: 250, one: 380, peek: 500 };
   let mg = null;
   document.addEventListener('pointerdown', e => {
-    // v1.78 — 손잡이(#grab)뿐 아니라 「추천 리스트」 줄에서도 끌 수 있게(그 줄의 버튼은 제외)
+    // v1.77 — 손잡이(#grab)뿐 아니라 「추천 리스트」 줄에서도 끌 수 있게(그 줄의 버튼은 제외)
     const g =
       e.target.closest('#grab') || (!e.target.closest('[data-a]') && e.target.closest('.slide > .rh'));
     const m = document.querySelector('#sc .map.big');
@@ -8229,7 +8241,7 @@ render();
     mg.hist.push([performance.now(), h]);
     if (mg.hist.length > 12) mg.hist.shift();
   });
-  // v1.78 — 손잡이를 놓은 뒤 따라오는 click이 새로 그려진 카드에 떨어져 식당 상세로 넘어가던 것 막기
+  // v1.77 — 손잡이를 놓은 뒤 따라오는 click이 새로 그려진 카드에 떨어져 식당 상세로 넘어가던 것 막기
   const eatClick = () => {
     const f = e => {
       e.stopPropagation();
