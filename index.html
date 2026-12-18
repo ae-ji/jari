@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.68</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.69</title>
 <style>
 :root {
   --ink: #16181d;
@@ -4367,6 +4367,7 @@ body.nodemo #demo {
 </head>
 <body><div id="demo"></div><div id="wrap"><div class="ph" id="ph"></div></div>
 <script>
+// v1.69 — 초대장 머리말: 만든 사람은 「초대장을 발송했어요!」, 초대받은 사람은 「초대장이 도착했어요!」
 // v1.68 — 초대받은 사람: 「완료하기」 뒤 버튼 줄이 [홈으로 이동 | 찜 수정하기]로 바뀜. 「찜 수정하기」나 찜 아이콘을 누르면 완료가 풀리고 버튼이 「저장하기」로 바뀌어 다시 저장
 // v1.67 — 찜 없이 예약 창 안내 글: 스크린 RECO-01-S2처럼 제목 줄 14px, 설명 13px, 제목과 설명 사이 8px(설명끼리는 5px), 묶음 위 20px · 아래 버튼까지 21px
 // v1.66 — 로그인 창: 스크린 INVT-01-S1처럼 「다른 이메일로 로그인하기」 버튼(테두리형)을 아래에 추가
@@ -6925,7 +6926,7 @@ V.cond = function () {
   const has = g.length > 0,
     hv = host();
   return (
-    `<div class="inv"><img class="rib" src="프로토타입_이미지/ribbon.svg" alt="">${hdr('초대장', backA(bk), `<span class="ib" data-a="go:${S.role === 'host' ? 'home' : bk}" aria-label="닫기">${XX}</span>`, 'tr')}<div class="ivt">초대장이 도착했어요!</div>
+    `<div class="inv"><img class="rib" src="프로토타입_이미지/ribbon.svg" alt="">${hdr('초대장', backA(bk), `<span class="ib" data-a="go:${S.role === 'host' ? 'home' : bk}" aria-label="닫기">${XX}</span>`, 'tr')}<div class="ivt">${S.role === 'host' ? '초대장을 발송했어요!' : '초대장이 도착했어요!'}</div>
  <div class="ivc">` +
     `<span class="ied" aria-label="모임 정보 고치기">${PEN}</span>` +
     `<div class="iv1">YOU’RE INVITED</div><div class="iv2">${esc(S.meet.name)}</div>` +
