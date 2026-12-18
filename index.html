@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.74</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.75</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root {
   --ink: #16181d;
@@ -4368,6 +4368,7 @@ body.nodemo #demo {
 </head>
 <body><div id="demo"></div><div id="wrap"><div class="ph" id="ph"></div></div>
 <script>
+// v1.75 — 문구 점검(2026-12-19): 제출 PDF에 실리지 않은 화면 · 창의 문구만 고침. 홈(모임 없음) 「어떠신가요?」 → 「어때요?」, 초대 링크 창 「만들어졌어요」 → 「만들었어요」, 「찜 수정하기」 → 「찜 바꾸기」, 모임 닫기 창 「닫기」 → 「모임 닫기」, 불러오는 중 「예약하는 중입니다」 → 「예약하는 중이에요」
 // v1.74 — 예약한 뒤 홈 카드: 예약하면 선택이 끝난 것이므로 「선택 완료 N / N명」, 막대 끝까지, 「N명 남음」 없음
 // v1.73 — Pretendard 웹폰트를 불러옴(v1.3.9 고정). 글꼴이 깔려 있지 않은 휴대폰 · PC에서도 시안과 같은 글꼴로 보이게
 // v1.72 — 예약한 뒤 홈: 모임 없음으로 떨어지던 것 고침. 모임 카드가 남고 제목 「… 모임 예약이 완료됐어요」, 「1순위」 자리에 「예약한 곳」, 누르면 예약 완료 화면
@@ -4815,7 +4816,7 @@ function fixB(fin, allFin, mine) {
     if (!S.ask)
       return (
         L(`${why} · ${hn}님에게 예약하라고 알렸어요`) +
-        (me().fin ? two(['홈으로 이동', 'go:home', 1], ['찜 수정하기', 'refin']) : fb())
+        (me().fin ? two(['홈으로 이동', 'go:home', 1], ['찜 바꾸기', 'refin']) : fb())
       );
     return (
       L(`${hn}님이 예약을 부탁했어요. 수락하면 예약이 진행돼요.`) +
@@ -5150,7 +5151,7 @@ const V = {
 const SH = {
   link: () =>
     `<div class="li" style="align-items:center;gap:8px">` +
-    `<div class="t" style="flex:1">초대 링크가 만들어졌어요</div><span data-a="sheet:">${XX}</span>` +
+    `<div class="t" style="flex:1">초대 링크를 만들었어요</div><span data-a="sheet:">${XX}</span>` +
     `</div><div class="s">${esc(S.meet.name)} · ${esc(S.meet.date)} ${esc(S.meet.time)} · ${S.meet.n}명 · 식당은 ${esc(S.meet.d2)}에 정해요</div>` +
     `<div class="box fx">초대 링크 주소가 여기에 보여요</div><div class="two">` +
     `<div class="btn s" style="margin-top:0" data-a="sent:c">링크 복사</div>` +
@@ -5322,7 +5323,7 @@ const SH = {
     `<div class="t" style="flex:1">이번 모임을 닫을까요?</div><span data-a="sheet:past">${XX}</span>` +
     `</div><div class="s">${S.meet.n}명 모두에게 모임을 닫았다고 알려요.</div>` +
     `<div class="two"><div class="btn s" style="margin-top:0" data-a="sheet:past">취소</div>` +
-    `<div class="btn" style="margin-top:0" data-a="close">닫기</div></div>`,
+    `<div class="btn" style="margin-top:0" data-a="close">모임 닫기</div></div>`,
   resch: () =>
     `<div class="li" style="align-items:center;gap:8px">` +
     `<div class="t" style="flex:1">모임 날짜를 입력해 주세요</div>` +
@@ -6872,7 +6873,7 @@ fixB = function (fin, allFin, mine) {
       return (
         stRow() +
         `<div class="two"><div class="btn s" style="margin-top:0" data-a="go:home">홈으로 이동</div>` +
-        `<div class="btn" style="margin-top:0" data-a="refin">찜 수정하기</div></div>`
+        `<div class="btn" style="margin-top:0" data-a="refin">찜 바꾸기</div></div>`
       );
     return (
       stRow() +
@@ -7781,7 +7782,7 @@ V.home = () => {
   <div class="h7r2">` +
       `<div>찜<b>${zt}</b></div><div><span>${bkd ? '예약한 곳' : '1순위'}</span><b>${bkd ? esc(rOf(S.final).name) : zt ? esc(top.r.name) : '-'}</b></div></div></div>`;
   } else {
-    tt = `<span class="h7nm">${nm}</span> 님, 오랜만에 친구들과<br>연말 모임 어떠신가요?`;
+    tt = `<span class="h7nm">${nm}</span> 님, 오랜만에 친구들과<br>연말 모임 어때요?`;
     card =
       `<div class="h7cd h7nv"><div class="h7t">친구들과 모일 식당 정하기</div>` +
       `<div class="h7s">모임을 만들고 링크를 보내면, 친구들 조건을 모아 맞는 식당을 찾아 드려요.</div>` +
@@ -8276,7 +8277,7 @@ render();
       tm = b.k === 'reserveT' ? b.v : S.meet.time;
     return (
       hdr('예약하기', '', '') +
-      (`<div class="bq"><div class="bq1">예약하는 중입니다</div><div class="bq2">식당에 자리가 있는지 확인하고 있어요.</div>` +
+      (`<div class="bq"><div class="bq1">예약하는 중이에요</div><div class="bq2">식당에 자리가 있는지 확인하고 있어요.</div>` +
         `</div>
  <div class="brow">${pimg(r, 120, 90)}<div><div>${kTag(r)}</div>` +
         `<div class="bn">${esc(r.name)}</div><div class="bd2">${esc(S.meet.date)}&nbsp; ${esc(tm)}&nbsp; ${S.meet.n}명</div>` +
