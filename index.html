@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.70</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.74</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root {
   --ink: #16181d;
@@ -17,7 +17,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    14px/1.5 "Pretendard",
+    14px/1.5 "Pretendard Variable", "Pretendard",
     "Apple SD Gothic Neo",
     "Noto Sans KR",
     system-ui,
@@ -3479,7 +3479,8 @@ body.nodemo #demo {
 }
 .nsr span:first-child {
   flex: none;
-  width: 52px;
+  width: 60px;
+  white-space: nowrap;
   color: #747474;
 }
 .nsx {
@@ -4367,6 +4368,10 @@ body.nodemo #demo {
 </head>
 <body><div id="demo"></div><div id="wrap"><div class="ph" id="ph"></div></div>
 <script>
+// v1.74 — 예약한 뒤 홈 카드: 예약하면 선택이 끝난 것이므로 「선택 완료 N / N명」, 막대 끝까지, 「N명 남음」 없음
+// v1.73 — Pretendard 웹폰트를 불러옴(v1.3.9 고정). 글꼴이 깔려 있지 않은 휴대폰 · PC에서도 시안과 같은 글꼴로 보이게
+// v1.72 — 예약한 뒤 홈: 모임 없음으로 떨어지던 것 고침. 모임 카드가 남고 제목 「… 모임 예약이 완료됐어요」, 「1순위」 자리에 「예약한 곳」, 누르면 예약 완료 화면
+// v1.71 — 예약 확인 상자(매장 · 예약 일시 · 예약 상태) 라벨: 휴대폰에서 두 줄로 꺾여 겹치던 것 고침(폭 52 → 60, 줄바꿈 없음)
 // v1.70 — 모두의 조건 창 아래에 [조건 추가 | 확인] 버튼(정해진 뒤에는 확인만) · 알림 창 아래에 [확인] 버튼 = Figma Flow · 보낸 뒤 창에서 「내 조건 넣기」를 누르면 초대장으로 가면서 조건 창이 바로 올라옴
 // v1.69 — 초대장 머리말: 만든 사람은 「초대장을 발송했어요!」, 초대받은 사람은 「초대장이 도착했어요!」
 // v1.68 — 초대받은 사람: 「완료하기」 뒤 버튼 줄이 [홈으로 이동 | 찜 수정하기]로 바뀜. 「찜 수정하기」나 찜 아이콘을 누르면 완료가 풀리고 버튼이 「저장하기」로 바뀌어 다시 저장
@@ -7454,7 +7459,7 @@ const IC6 = {
     '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.4699 3.84111C11.6106 3.70066 11.8012 3.62177 11.9999 3.62177C12.1987 3.62177 12.3893 3.70066 12.5299 3.84111L21.2199 12.5311C21.2892 12.6027 21.3719 12.6598 21.4635 12.6991C21.555 12.7383 21.6534 12.759 21.753 12.7598C21.8526 12.7606 21.9513 12.7416 22.0435 12.7038C22.1356 12.6661 22.2194 12.6104 22.2897 12.5399C22.3601 12.4694 22.4158 12.3857 22.4534 12.2935C22.4911 12.2013 22.51 12.1025 22.5091 12.003C22.5082 11.9034 22.4875 11.805 22.4481 11.7135C22.4088 11.622 22.3516 11.5393 22.2799 11.4701L13.5909 2.78011C13.382 2.57118 13.134 2.40544 12.861 2.29237C12.588 2.17929 12.2954 2.12109 11.9999 2.12109C11.7045 2.12109 11.4119 2.17929 11.1389 2.29237C10.8659 2.40544 10.6179 2.57118 10.4089 2.78011L1.71894 11.4701C1.64734 11.5393 1.59025 11.6221 1.55098 11.7136C1.51172 11.8052 1.49108 11.9036 1.49026 12.0032C1.48944 12.1028 1.50846 12.2015 1.54622 12.2937C1.58397 12.3858 1.6397 12.4695 1.71015 12.5399C1.78061 12.6103 1.86437 12.6659 1.95656 12.7036C2.04875 12.7413 2.14752 12.7602 2.2471 12.7593C2.34669 12.7584 2.44509 12.7377 2.53658 12.6983C2.62806 12.659 2.71079 12.6018 2.77994 12.5301L11.4699 3.84111Z"/><path d="M12 5.43164L20.159 13.5906C20.189 13.6206 20.219 13.6486 20.25 13.6766V19.8746C20.25 20.9096 19.41 21.7496 18.375 21.7496H15C14.8011 21.7496 14.6103 21.6706 14.4697 21.53C14.329 21.3893 14.25 21.1986 14.25 20.9996V16.4996C14.25 16.3007 14.171 16.11 14.0303 15.9693C13.8897 15.8287 13.6989 15.7496 13.5 15.7496H10.5C10.3011 15.7496 10.1103 15.8287 9.96967 15.9693C9.82902 16.11 9.75 16.3007 9.75 16.4996V20.9996C9.75 21.1986 9.67098 21.3893 9.53033 21.53C9.38968 21.6706 9.19891 21.7496 9 21.7496H5.625C5.12772 21.7496 4.65081 21.5521 4.29917 21.2005C3.94754 20.8488 3.75 20.3719 3.75 19.8746V13.6766C3.78111 13.6488 3.81146 13.6201 3.841 13.5906L12 5.43164Z"/></svg>',
   star: '<svg width="14" height="14" viewBox="0 0 20 20" fill="#E24853"><path fill-rule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401Z" clip-rule="evenodd"/></svg>'
 };
-const live6 = () => S.made && !S.final && !S.closed && S.people.length > 0;
+const live6 = () => S.made && !S.closed && S.people.length > 0;
 // 바로 가기에 「홈 · 모임 있음」 — 만든 사람, 다른 4명이 조건 · 찜 · 완료를 한 상태(추천 목록 바로 가기와 같은 상태)에서 홈으로
 const jump0 = jump;
 jump = function (h) {
@@ -7746,22 +7751,26 @@ V.home = () => {
   let tt, card;
   if (live) {
     const n = S.people.length,
-      fin = S.people.filter(p => p.fin).length,
+      bk0 = S.final !== null && S.final !== undefined && !!rOf(S.final),
+      fin = bk0 ? n : S.people.filter(p => p.fin).length,
       left = n - fin,
       zt = Object.values(S.zz).reduce((a, l) => a + l.length, 0),
       top = order()[0],
-      go = me() && me().done ? 'reco' : 'cond';
+      bkd = S.final !== null && S.final !== undefined && !!rOf(S.final),
+      go = bkd ? 'done' : me() && me().done ? 'reco' : 'cond';
     const d2 = esc(S.meet.d2.replace(/^\d{4}\./, '')),
       dt = esc(S.meet.date.replace(/^\d{4}\./, '')),
       all = S.people.every(p => p.fin);
-    const when = S.past
+    const when = bkd
+      ? '완료됐어요'
+      : S.past
       ? '약속 시간이 지났어요'
       : S.over
         ? '기한이 지났어요'
         : all
           ? '모두 선택을 완료했어요'
           : `${d2}에 정해져요`;
-    tt = `<span class="h7nm">${nm}</span> 님, ${esc(S.meet.name)} 모임이<br>${when}`;
+    tt = `<span class="h7nm">${nm}</span> 님, ${esc(S.meet.name)} ${bkd ? '모임 예약이' : '모임이'}<br>${when}`;
     card =
       `<div class="h7cd h7lv" data-a="go:${go}"><div class="h7r1">` +
       `<span class="h7l">선택 완료<b>${fin}</b>/ ${n}명</span>` +
@@ -7770,7 +7779,7 @@ V.home = () => {
   <div class="h7bar"><i style="width:${n ? Math.round((fin / n) * 100) : 0}%">` +
       `</i></div><div class="h7pl">${left > 0 ? `${left}명 남음` : ''}</div>
   <div class="h7r2">` +
-      `<div>찜<b>${zt}</b></div><div><span>1순위</span><b>${zt ? esc(top.r.name) : '-'}</b></div></div></div>`;
+      `<div>찜<b>${zt}</b></div><div><span>${bkd ? '예약한 곳' : '1순위'}</span><b>${bkd ? esc(rOf(S.final).name) : zt ? esc(top.r.name) : '-'}</b></div></div></div>`;
   } else {
     tt = `<span class="h7nm">${nm}</span> 님, 오랜만에 친구들과<br>연말 모임 어떠신가요?`;
     card =
@@ -7807,7 +7816,7 @@ V.home = () => {
  <div class="h7dk">` +
     `<span class="h7on" aria-label="홈">${HOMES7}</span>` +
     `<span data-a="toast:찾기는 시연에 넣지 않았어요." aria-label="찾기">${I7(P7.search, '#1A1A1A')}</span>` +
-    `<span ${live ? `data-a="go:${me() && me().done ? 'reco' : 'cond'}"` : 'data-a="toast:아직 모임이 없어요."'} aria-label="모임">${I7(P7.users, '#1A1A1A')}</span>` +
+    `<span ${live ? `data-a="go:${S.final !== null && S.final !== undefined && rOf(S.final) ? 'done' : me() && me().done ? 'reco' : 'cond'}"` : 'data-a="toast:아직 모임이 없어요."'} aria-label="모임">${I7(P7.users, '#1A1A1A')}</span>` +
     `<span data-a="toast:예약 내역은 시연에 넣지 않았어요." aria-label="예약">${I7(P7.cal, '#1A1A1A')}</span>` +
     `<span data-a="toast:내 정보는 시연에 넣지 않았어요." aria-label="내 정보">${I7(P7.user, '#1A1A1A')}</span></div></div>`
   );
