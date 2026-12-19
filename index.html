@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.83</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.84</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root {
   --ink: #16181d;
@@ -4607,6 +4607,7 @@ select {
 </head>
 <body><div id="demo"></div><div id="wrap"><div class="ph" id="ph"></div></div>
 <script>
+// v1.84 (2026-12-19) — 추천 목록 처음 정렬 = 「조건 맞는 순」(찜 많은 순이면 찜할 때마다 카드 순서가 바뀌어 고르기 어려움, 애지님). 탭 순서 · 마감 뒤(찜 순 고정)는 그대로
 // v1.83 — 모임 만들기: 날짜를 고르면 창이 닫혀 버리던 것 → 시간이 비어 있으면 바로 시간 고르기로 이어짐(이미 시간이 있으면 날짜만 바꾸고 닫힘)
 // v1.83 (2026-12-19) — 추천 지도 아래 창을 끌면 창 전체가 같이 움직이고, 톡 누를 때처럼 칸이 하나씩만 넘어가던 것(아이폰) → 손잡이 터치는 페이지 스크롤 막음 · pointercancel을 누름으로 처리하지 않음
 // v1.82 (2026-12-19) — 예약하는 중 모션이 아이폰에서 안 움직이고 도장만 찍힘(애지님 제보) = 「동작 줄이기」 켜짐 → 줄인 모드에서도 티켓 출력은 그대로, 도장만 튀지 않고 나타남
@@ -4933,7 +4934,7 @@ function reset() {
     view: 'list',
     sp: 'peek',
     noti: [],
-    sort: 'zz',
+    sort: 'ok', // v1.84 — 처음엔 조건 맞는 순(찜할 때마다 순서가 바뀌어 고르기 어렵던 것). 탭 순서는 그대로
     shown: 4,
     zz: {},
     pin: null,
@@ -8852,7 +8853,7 @@ document.addEventListener(
     const v = window.visualViewport;
     const sc = document.getElementById('sc');
     return (
-      'v1.83 scr=' + S.scr + ' sheet=' + S.sheet + ' role=' + S.role + ' ppl=' + S.people.length +
+      'v1.84 scr=' + S.scr + ' sheet=' + S.sheet + ' role=' + S.role + ' ppl=' + S.people.length +
       '\nwinY=' + Math.round(scrollY) + ' bodyY=' + document.body.scrollTop + ' sc=' + (sc ? Math.round(sc.scrollTop) : '-') +
       ' ih=' + innerHeight + (v ? ' vv=' + Math.round(v.offsetTop) + '/' + Math.round(v.height) + ' x' + v.scale.toFixed(2) : '')
     );
