@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.77</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.78</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root {
   --ink: #16181d;
@@ -4588,10 +4588,20 @@ textarea,
 select {
   font-size: max(16px, 1em);
 }
+/* v1.78 — 아이폰: 페이지 자체는 스크롤되지 않게(키보드가 밀어 올린 채 남으면 누르는 자리가 어긋남) */
+@media (max-width: 500px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
 </style>
 </head>
 <body><div id="demo"></div><div id="wrap"><div class="ph" id="ph"></div></div>
 <script>
+// v1.78 (2026-12-19) — 아이폰에서 단톡방 「내 조건 넣기」가 여전히 안 눌림(v1.77 반영 뒤 제보). 캡처에서 맨 위 머리말이 안 보여 페이지가 약 50px 밀린 채로 봄 → ① 휴대폰 폭에서 html · body 스크롤 막음 ② 키보드가 내려간 뒤(focusout · 화면 높이 바뀜 · 페이지 스크롤) 맨 위로 되돌림
 // v1.77 (2026-12-19, 한 번에 반영) — 아이폰 테스트 뒤 고친 것 다섯 가지:
 //   ① 스크롤해도 머리말 고정(2026-12-19): 홈 머리말(로고 · 알림)과 초대장 머리말이 내용과 같이 올라가던 것을 고정. 초대장 머리말은 리본 그림 위라 처음엔 투명, 내리면 흰 바탕
 //   ② 추천 지도 아래 창(2026-12-19): 「추천 리스트」 줄을 끌어도 창이 올라오고 내려감(전에는 맨 위 가는 손잡이 16px만 됨). 손잡이를 톡 누르면 창이 올라온 뒤 같은 누름이 새 카드에 떨어져 식당 상세로 넘어가던 것 막음
@@ -8694,5 +8704,21 @@ document.addEventListener(
   },
   true
 );
+// v1.78 — 아이폰: 키보드가 내려간 뒤 페이지 밀림을 되돌림(밀린 채면 버튼을 눌러도 다른 자리가 눌림)
+(() => {
+  const fix = () => {
+    const ae = document.activeElement;
+    if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    if (document.documentElement.scrollTop) document.documentElement.scrollTop = 0;
+    if (document.body.scrollTop) document.body.scrollTop = 0;
+  };
+  document.addEventListener('focusout', () => {
+    setTimeout(fix, 60);
+    setTimeout(fix, 350);
+  });
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(fix, 60));
+  window.addEventListener('scroll', () => setTimeout(fix, 0), { passive: true });
+})();
 </script>
 </body></html>
