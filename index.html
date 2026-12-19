@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.79</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.80</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root {
   --ink: #16181d;
@@ -4607,7 +4607,9 @@ select {
 </head>
 <body><div id="demo"></div><div id="wrap"><div class="ph" id="ph"></div></div>
 <script>
+// v1.80 (2026-12-19) — 모임 만들기 「필수 사항을 입력해주세요.」: 회색(#868686) → danger(--req) · 미디움(500), 첫 화면 이름 안내와 같은 규칙
 // v1.79 초대받은 사람 「내 조건 넣기」 안 눌림 — 진짜 원인: 로그인 전 초대받은 사람이 누르면 상태(초대장 + 로그인 창)만 바꾸고 render 없이 return → 화면 그대로. 다른 일(알림 · 시간)로 다시 그려질 때만 넘어가서 PC 점검에선 가끔 되는 것처럼 보였음. return render()로 고침
+// v1.80 점검 모드: 판이 아래 버튼을 가려 못 누르던 것 → 기본 위 · 작게(6줄), 오른쪽 단추로 위/아래/숨김
 // v1.79 점검 모드: 주소에 ?dbg → 화면 아래에 누른 자리(빨간 점) · pointer/touch/click · act · 오류 · 스크롤 위치 표시
 // v1.79 (2026-12-19) — 첫 화면 이름 안 넣었을 때 「이름을 넣어 주세요.」: 검정 굵게(700) → danger(--req #ca226d) · 미디움(500)
 // v1.78 (2026-12-19) — 아이폰에서 단톡방 「내 조건 넣기」가 여전히 안 눌림(v1.77 반영 뒤 제보). 캡처에서 맨 위 머리말이 안 보여 페이지가 약 50px 밀린 채로 봄 → ① 휴대폰 폭에서 html · body 스크롤 막음 ② 키보드가 내려간 뒤(focusout · 화면 높이 바뀜 · 페이지 스크롤) 맨 위로 되돌림
@@ -7224,7 +7226,7 @@ V.meet = function () {
  ${S.dl.includes('d2') ? `<div class="two"><input class="fi" data-m="d2d" value="${esc(mt.d2d || '')}" placeholder="날짜 선택" readonly inputmode="none">` + `<input class="fi" data-m="d2t" value="${esc(mt.d2t || '')}" placeholder="시간 선택" readonly inputmode="none"></div>${pkV('d2d')}` : ''}
  <div class="fxw" style="display:flex;flex-direction:column;gap:8px">` +
       `${S.dl.includes('d2') ? '' : `<div class="hint mk21">정하지 않으면 모임 전날 21:00에 정해져요.</div>`}` +
-      `<div class="hint" id="mkh" style="color:#868686">${ms.length ? '필수 사항을 입력해주세요.' : ''}</div>` +
+      `<div class="hint" id="mkh" style="color:var(--req);font-weight:500">${ms.length ? '필수 사항을 입력해주세요.' : ''}</div>` +
       `<div id="mk" class="btn p${ms.length ? ' off' : ''}"${ms.length ? '' : ` data-a="${ed ? 'msave' : 'sheet:link'}"`}>${ed ? '저장하기' : '초대 링크 만들기'}</div></div>`)
   );
 };
@@ -8763,8 +8765,33 @@ document.addEventListener(
   const box = document.createElement('div');
   box.id = 'dbg';
   box.style.cssText =
-    'position:fixed;left:4px;right:4px;bottom:4px;z-index:99999;pointer-events:none;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.35 ui-monospace,Menlo,monospace;padding:6px 8px;border-radius:8px;white-space:pre-wrap;word-break:break-all;max-height:46vh;overflow:hidden';
+    'position:fixed;left:4px;right:40px;z-index:99999;pointer-events:none;background:rgba(0,0,0,.72);color:#0f0;font:10px/1.3 ui-monospace,Menlo,monospace;padding:4px 6px;border-radius:6px;white-space:pre-wrap;word-break:break-all;overflow:hidden';
   document.documentElement.appendChild(box);
+  // 점검 판이 버튼을 가리지 않게: 오른쪽 작은 단추로 위 → 아래 → 숨김 순서로 옮김(기본 = 위)
+  const POS = ['위', '아래', '숨김'];
+  let pos = 0;
+  const tg = document.createElement('div');
+  tg.style.cssText =
+    'position:fixed;right:4px;top:50%;z-index:100000;width:32px;height:32px;margin-top:-16px;border-radius:16px;background:rgba(0,0,0,.72);color:#0f0;font:10px/32px ui-monospace,Menlo,monospace;text-align:center;-webkit-user-select:none;user-select:none';
+  document.documentElement.appendChild(tg);
+  const place = () => {
+    box.style.display = pos === 2 ? 'none' : 'block';
+    box.style.top = pos === 0 ? 'calc(env(safe-area-inset-top) + 4px)' : 'auto';
+    box.style.bottom = pos === 1 ? 'calc(env(safe-area-inset-bottom) + 4px)' : 'auto';
+    tg.textContent = POS[pos];
+  };
+  const eat = e => {
+    if (e.target !== tg) return false;
+    e.stopPropagation();
+    e.preventDefault();
+    return true;
+  };
+  tg.addEventListener('click', e => {
+    eat(e);
+    pos = (pos + 1) % 3;
+    place();
+  });
+  place();
   const dot = document.createElement('div');
   dot.style.cssText =
     'position:fixed;z-index:99998;pointer-events:none;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:7px;background:rgba(255,0,0,.7);display:none';
@@ -8784,7 +8811,7 @@ document.addEventListener(
     const v = window.visualViewport;
     const sc = document.getElementById('sc');
     return (
-      'v1.79 scr=' + S.scr + ' sheet=' + S.sheet + ' role=' + S.role + ' ppl=' + S.people.length +
+      'v1.80 scr=' + S.scr + ' sheet=' + S.sheet + ' role=' + S.role + ' ppl=' + S.people.length +
       '\nwinY=' + Math.round(scrollY) + ' bodyY=' + document.body.scrollTop + ' sc=' + (sc ? Math.round(sc.scrollTop) : '-') +
       ' ih=' + innerHeight + (v ? ' vv=' + Math.round(v.offsetTop) + '/' + Math.round(v.height) + ' x' + v.scale.toFixed(2) : '')
     );
@@ -8792,7 +8819,7 @@ document.addEventListener(
   const show = () => (box.textContent = head() + '\n' + L.join('\n'));
   const log = t => {
     L.push(((performance.now() / 1000) % 100).toFixed(2) + ' ' + t);
-    if (L.length > 10) L.shift();
+    if (L.length > 6) L.shift();
     show();
   };
   const at = (x, y) => d(document.elementFromPoint(x, y));
@@ -8800,6 +8827,7 @@ document.addEventListener(
     document.addEventListener(
       n,
       e => {
+        if (e.target === tg) return;
         if (n === 'pointerdown') {
           dot.style.left = e.clientX + 'px';
           dot.style.top = e.clientY + 'px';
@@ -8813,7 +8841,7 @@ document.addEventListener(
   ['touchstart', 'touchend', 'touchcancel'].forEach(n =>
     document.addEventListener(n, e => log(n.replace('touch', 't.') + ' n=' + e.touches.length + (e.defaultPrevented ? ' 막힘' : '')), { capture: true, passive: true })
   );
-  document.addEventListener('click', e => log('CLICK ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' ' + d(e.target)), true);
+  document.addEventListener('click', e => e.target !== tg && log('CLICK ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' ' + d(e.target)), true);
   window.addEventListener('error', e => log('오류: ' + e.message + ' @' + e.lineno));
   window.addEventListener('unhandledrejection', e => log('오류(p): ' + (e.reason && e.reason.message)));
   const a0 = act;
