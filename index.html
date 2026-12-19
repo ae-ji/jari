@@ -4330,6 +4330,155 @@ body.nodemo #demo {
   border-color: var(--line);
 }
 /* v1.32 — BOOK-04 예약하는 중 */
+/* v1.77 — 예약하는 중: 예약 티켓 출력 + 확인 도장(3.6초) */
+.bqs {
+  position: relative;
+  height: 21px;
+}
+.bqs span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  opacity: 0;
+  animation: bqs 1.2s ease both;
+}
+.bqs span:nth-child(2) {
+  animation-delay: 1.2s;
+}
+.bqs span:nth-child(3) {
+  animation-delay: 2.4s;
+  animation-name: bqs3;
+}
+@keyframes bqs {
+  0% { opacity: 0; transform: translateY(6px); }
+  15%, 85% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes bqs3 {
+  0% { opacity: 0; transform: translateY(6px); }
+  15%, 100% { opacity: 1; transform: none; }
+}
+.tkw {
+  position: relative;
+  width: 232px;
+  height: 300px;
+  margin: 4px auto 0;
+}
+.tkp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 44px;
+  border: 1.5px solid #1a1a1a;
+  border-radius: 12px;
+  background: #fff;
+  z-index: 2;
+}
+.tkp::after {
+  content: "";
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  bottom: 9px;
+  height: 5px;
+  border-radius: 3px;
+  background: #1a1a1a;
+}
+.tkc {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 34px;
+  height: 262px;
+  overflow: hidden;
+}
+.tkt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 250px;
+  padding: 26px 18px 0;
+  background: #fff;
+  border: 1.5px solid #1a1a1a;
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  clip-path: inset(0 0 100% 0);
+  animation: tkt 2s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards;
+}
+/* 위(예약 요청 · 식당 이름)부터 찍혀 나오며 종이가 아래로 세 번 끊어 길어짐 */
+@keyframes tkt {
+  0% { clip-path: inset(0 0 100% 0); }
+  22%, 34% { clip-path: inset(0 0 72% 0); }
+  58%, 68% { clip-path: inset(0 0 38% 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+.tk0 {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--red, #d0424c);
+  border-radius: 4px;
+  padding: 3px 6px;
+  line-height: 1;
+}
+.tk1 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-top: 10px;
+}
+.tk2 {
+  font-size: 14px;
+  font-weight: 500;
+  color: #484848;
+  margin-top: 4px;
+}
+.tkd {
+  border-top: 1.5px dashed #d9d9d9;
+  margin: 18px -18px 12px;
+}
+.tk3 {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #c4c4c4;
+}
+.tks {
+  position: absolute;
+  right: 14px;
+  bottom: 16px;
+  width: 64px;
+  height: 64px;
+  border: 2.5px solid #d0424c;
+  border-radius: 50%;
+  color: #d0424c;
+  font-size: 15px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(2) rotate(-18deg);
+  animation: tks 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) 2.45s forwards;
+}
+@keyframes tks {
+  0% { opacity: 0; transform: scale(2) rotate(-18deg); }
+  60% { opacity: 1; transform: scale(0.92) rotate(-12deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-12deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tkt { animation: none; clip-path: none; }
+  .tks { animation: rmf 0.3s 2.4s both; opacity: 1; transform: rotate(-12deg); }
+  .bqs span { animation-name: rmf2; }
+  .bqs span:nth-child(3) { animation-name: rmf; }
+}
+@keyframes rmf2 {
+  0% { opacity: 0; }
+  15%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
 .bkw {
   display: flex;
   justify-content: center;
@@ -4453,6 +4602,7 @@ select {
 //   ⑦ 식당 상세: 찜한 뒤 아래 버튼 「찜했어요」(눌리면 찜 취소) → 「목록으로」(추천 목록으로). 찜 취소는 위 하트로. 예약할 때의 [찜하기 | 이 식당으로 예약] 두 버튼은 그대로
 //   ⑧ 식당 상세 「조건 확인」: 안 좋아하는 음식 · 알레르기 줄을 결과 한 줄 + 음식마다 「음식 + 고른 사람」 한 줄씩으로(많으면 줄바꿈되며 깨지던 것)
 //   ⑨ 모두의 조건 창 칩: 「중식 애지」 띄어쓰기 → 「중식 | 애지」 세로 막대(1 × 9px, 글자보다 짧게)
+//   ⑩ 예약하는 중: 돌아가는 원 → 예약 티켓(식당 · 날짜 · 시간 · 인원 · 예약자)이 프린터에서 세 번 끊어 나오고 빨간 「확인」 도장. 안내 글 3단계(보내는 중 → 자리 확인 중 → 거의 다 됐어요). 1.6초 → 3.6초. 동작 줄이기 켜면 움직임 없이 글과 도장만
 //   (v1.76 가상 친구 알림 간격은 이미 main에 반영됨)
 // v1.76 — 가상 친구 알림 간격(2026-12-19): 시연 진행 4.5초 → 9초마다, 알림은 3.5초 → 2.5초 떠 있음. 휴대폰에서 알림이 거의 쉬지 않고 떠서 위 머리말을 계속 가리던 것을 고침(손으로 띄운 안내 알림은 3.5초 그대로)
 // v1.75 — 문구 점검(2026-12-19): 제출 PDF에 실리지 않은 화면 · 창의 문구만 고침. 홈(모임 없음) 「어떠신가요?」 → 「어때요?」, 초대 링크 창 「만들어졌어요」 → 「만들었어요」, 「찜 수정하기」 → 「찜 바꾸기」, 모임 닫기 창 「닫기」 → 「모임 닫기」, 불러오는 중 「예약하는 중입니다」 → 「예약하는 중이에요」
@@ -8393,13 +8543,15 @@ render();
       tm = b.k === 'reserveT' ? b.v : S.meet.time;
     return (
       hdr('예약하기', '', '') +
-      (`<div class="bq"><div class="bq1">예약하는 중이에요</div><div class="bq2">식당에 자리가 있는지 확인하고 있어요.</div>` +
+      // v1.77 — 예약하는 중: 돌아가는 원 대신 「예약 티켓이 프린터에서 나오고 확인 도장」(시안 C) · 안내 글 3단계
+      (`<div class="bq"><div class="bq1">예약하는 중이에요</div><div class="bq2 bqs" role="status">` +
+        `<span>식당에 예약 요청을 보내고 있어요</span><span>식당에서 자리를 확인하고 있어요</span><span>거의 다 됐어요</span></div>` +
         `</div>
- <div class="brow">${pimg(r, 120, 90)}<div><div>${kTag(r)}</div>` +
-        `<div class="bn">${esc(r.name)}</div><div class="bd2">${esc(S.meet.date)}&nbsp; ${esc(tm)}&nbsp; ${S.meet.n}명</div>` +
-        `</div></div>
- <div class="bkw"><span class="spn" role="status" aria-label="예약하는 중">` +
-        `</span></div>
+ <div class="tkw" aria-hidden="true"><div class="tkp"></div><div class="tkc"><div class="tkt">` +
+        `<div class="tk0">예약 요청</div><div class="tk1">${esc(r.name)}</div>` +
+        `<div class="tk2">${esc(S.meet.date)} ${esc(tm)}</div><div class="tk2">${S.meet.n}명 · 예약자 ${esc(short(S.me || '애지'))}</div>` +
+        `<div class="tkd"></div><div class="tk3">JARI</div><div class="tks">확인</div>` +
+        `</div></div></div>
  <div class="fixb"><div class="btn p off" style="margin-top:0">예약하는 중</div></div>`)
     );
   };
@@ -8422,7 +8574,7 @@ render();
         A0(b.k, b.v, S.my);
         bk = null;
         render();
-      }, 1600);
+      }, 3600);
       return;
     }
     return A0(k, v, m);
