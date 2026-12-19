@@ -2368,6 +2368,37 @@ body.nodemo #demo {
 .kv .ps:empty {
   display: none;
 }
+/* v1.77 — 여러 줄 조건(안 좋아하는 음식 · 알레르기): 첫 줄 = 이름 · 결과, 그 밑에 음식마다 한 줄(상자 폭 전체, 오른쪽 맞춤) */
+.kv.kvm {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  padding: 4px 0 6px;
+}
+.kvr {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.kvi {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.kvi .ps {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 4px;
+}
+.kvi > span:first-child {
+  color: var(--dark);
+  font-weight: 500;
+  white-space: nowrap;
+  line-height: 28px;
+}
 .pim {
   flex: none;
   border-radius: 4px;
@@ -4411,6 +4442,7 @@ select {
 //   ⑤ 양옆 여백: 폭 390 이상(아이폰 14 · 14 Pro 등)은 20px, 그 밑은 16px. 여백은 --gx 하나로 관리(끝까지 차는 머리말 · 지도 · 아래 줄은 그대로 끝까지). 카카오톡 공유 시트만 카톡 모양대로 16px
 //   ⑥ 입력 칸 글자 15 → 16px: 아이폰(Safari · 카카오톡 안 브라우저)이 16px보다 작은 입력 칸을 누르면 화면을 확대하던 것 막음. 손가락으로 벌려 확대하는 것은 막지 않음
 //   ⑦ 식당 상세: 찜한 뒤 아래 버튼 「찜했어요」(눌리면 찜 취소) → 「목록으로」(추천 목록으로). 찜 취소는 위 하트로. 예약할 때의 [찜하기 | 이 식당으로 예약] 두 버튼은 그대로
+//   ⑧ 식당 상세 「조건 확인」: 안 좋아하는 음식 · 알레르기 줄을 결과 한 줄 + 음식마다 「음식 + 고른 사람」 한 줄씩으로(많으면 줄바꿈되며 깨지던 것)
 //   (v1.76 가상 친구 알림 간격은 이미 main에 반영됨)
 // v1.76 — 가상 친구 알림 간격(2026-12-19): 시연 진행 4.5초 → 9초마다, 알림은 3.5초 → 2.5초 떠 있음. 휴대폰에서 알림이 거의 쉬지 않고 떠서 위 머리말을 계속 가리던 것을 고침(손으로 띄운 안내 알림은 3.5초 그대로)
 // v1.75 — 문구 점검(2026-12-19): 제출 PDF에 실리지 않은 화면 · 창의 문구만 고침. 홈(모임 없음) 「어떠신가요?」 → 「어때요?」, 초대 링크 창 「만들어졌어요」 → 「만들었어요」, 「찜 수정하기」 → 「찜 바꾸기」, 모임 닫기 창 「닫기」 → 「모임 닫기」, 불러오는 중 「예약하는 중입니다」 → 「예약하는 중이에요」
@@ -7115,24 +7147,37 @@ V.detail = function () {
         1
       )
     );
-  if (en.some(p => (p.cond.dis || []).length)) {
-    const ds = [...new Set(en.flatMap(p => p.cond.dis || []))];
+  // v1.77 — 안 좋아하는 음식 · 알레르기: 오른쪽에 결과 한 줄, 그 밑에 음식마다 「음식 이름 + 고른 사람」 한 줄씩(많아져도 안 깨짐)
+  const dlb = v => (typeof DIS !== 'undefined' && (DIS.find(x => x[0] === v) || [0, v])[1]) || v;
+  const multi = (l, v, items, ai) =>
+    `<div class="kv kvm"><span>${l}${ai ? ' <span class="tag ai">AI</span>' : ''}</span><b>${v}</b><div class="kvr">` +
+    items
+      .map(
+        ([it, ns]) =>
+          `<div class="kvi"><span>${esc(it)}</span><span class="ps">${ns.map(n => `<span class="tag g">${esc(n)}</span>`).join('')}</span></div>`
+      )
+      .join('') +
+    `</div></div>`;
+  const byItem = ks => {
+    const m = new Map();
+    en.forEach(p => ks.forEach(k => (p.cond[k] || []).forEach(v => {
+      const t = (k === 'dis' ? dlb(v) : v).replace(/\s*\(.*\)$/, '');
+      if (!m.has(t)) m.set(t, []);
+      if (!m.get(t).includes(p.name)) m.get(t).push(p.name);
+    })));
+    return [...m];
+  };
+  if (en.some(p => (p.cond.dis || []).length || (p.cond.disx || []).length)) {
     rows.push(
-      row(
+      multi(
         '안 좋아하는 음식',
-        r.dis.length ? '대표 메뉴에 ' + esc(r.dis.join(' · ')) : '해당 없음(' + esc(ds.join(' · ')) + ')',
-        who(p => (p.cond.dis || []).length)
+        r.dis.length ? '대표 메뉴에 ' + esc(r.dis.join(' · ')) : '해당 없음',
+        byItem(['dis', 'disx'])
       )
     );
   }
-  if (e.need.length)
-    rows.push(
-      row(
-        '알레르기(' + esc(e.need.join(' · ')) + ')',
-        r.al === null ? '확인 안 됨' : '메뉴에 표시',
-        who(p => (p.cond.al || []).length || (p.cond.alx || []).length)
-      )
-    );
+  if (e.need.length || en.some(p => (p.cond.alx || []).length))
+    rows.push(multi('알레르기', r.al === null ? '확인 안 됨' : '메뉴에 표시', byItem(['al', 'alx'])));
   const oh = h => String(Math.floor(h)).padStart(2, '0') + ':' + (h % 1 ? '30' : '00');
   const tt =
     S.meet.place === 'fix'
