@@ -4607,6 +4607,7 @@ select {
 </head>
 <body><div id="demo"></div><div id="wrap"><div class="ph" id="ph"></div></div>
 <script>
+// v1.83 — 모임 만들기: 날짜를 고르면 창이 닫혀 버리던 것 → 시간이 비어 있으면 바로 시간 고르기로 이어짐(이미 시간이 있으면 날짜만 바꾸고 닫힘)
 // v1.83 (2026-12-19) — 추천 지도 아래 창을 끌면 창 전체가 같이 움직이고, 톡 누를 때처럼 칸이 하나씩만 넘어가던 것(아이폰) → 손잡이 터치는 페이지 스크롤 막음 · pointercancel을 누름으로 처리하지 않음
 // v1.82 (2026-12-19) — 예약하는 중 모션이 아이폰에서 안 움직이고 도장만 찍힘(애지님 제보) = 「동작 줄이기」 켜짐 → 줄인 모드에서도 티켓 출력은 그대로, 도장만 튀지 않고 나타남
 // v1.81 (2026-12-19) — 상세보기 찜한 뒤 아래 = [찜 취소 | 목록으로](애지님 결정: 찜은 식당을 정하는 한 표라 상태 · 되돌리기가 아래 줄에 남아야 함). 예약 가능 상세의 「찜했어요」도 「찜 취소」로 통일. 찜하기 전은 「찜하기」 하나 그대로
@@ -6062,6 +6063,11 @@ function act0(k, v, m) {
     S.calV = null;
     const [y, mo, d] = v.split('-').map(Number);
     S.meet[S.pk || 'date'] = `${y}.${mo + 1}.${d}(${WD[new Date(y, mo, d).getDay()]})`;
+    // v1.83 — 날짜를 고르면 시간이 비어 있을 때 바로 시간 고르기로 이어짐(모임 날짜 → 모임 시간, 식당 정할 날짜 → 시간)
+    if (S.pk && TF[S.pk] && !String(S.meet[TF[S.pk]] || '').trim()) {
+      S.pkm = 't';
+      return render();
+    }
     if (S.pk) NX = { sel: '[data-m="' + S.pk + '"]' };
     S.pk = null;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
