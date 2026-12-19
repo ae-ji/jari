@@ -4607,6 +4607,8 @@ select {
 </head>
 <body><div id="demo"></div><div id="wrap"><div class="ph" id="ph"></div></div>
 <script>
+// v1.79 초대받은 사람 「내 조건 넣기」 안 눌림 — 진짜 원인: 로그인 전 초대받은 사람이 누르면 상태(초대장 + 로그인 창)만 바꾸고 render 없이 return → 화면 그대로. 다른 일(알림 · 시간)로 다시 그려질 때만 넘어가서 PC 점검에선 가끔 되는 것처럼 보였음. return render()로 고침
+// v1.79 점검 모드: 주소에 ?dbg → 화면 아래에 누른 자리(빨간 점) · pointer/touch/click · act · 오류 · 스크롤 위치 표시
 // v1.79 (2026-12-19) — 첫 화면 이름 안 넣었을 때 「이름을 넣어 주세요.」: 검정 굵게(700) → danger(--req #ca226d) · 미디움(500)
 // v1.78 (2026-12-19) — 아이폰에서 단톡방 「내 조건 넣기」가 여전히 안 눌림(v1.77 반영 뒤 제보). 캡처에서 맨 위 머리말이 안 보여 페이지가 약 50px 밀린 채로 봄 → ① 휴대폰 폭에서 html · body 스크롤 막음 ② 키보드가 내려간 뒤(focusout · 화면 높이 바뀜 · 페이지 스크롤) 맨 위로 되돌림
 // v1.78 ③ 모임 만들기 인원 옆 「2 ~ 8명」 글자 gray-500(--mute #868686) ④ 초대장 연필(모임 정보 고치기)이 아무 동작 없던 것 → 만든 사람만 보이고, 누르면 「모임 정보 고치기」(제출한 화면 그대로 · 인원 ± 누르면 「초대한 뒤엔 인원을 바꿀 수 없어요」 알림만 · 「저장하기」 → 초대장 + 알림, 식당 정하는 날 다시 계산). 초대받은 사람에겐 연필 안 보임
@@ -6019,12 +6021,13 @@ function act0(k, v, m) {
     S.edm = false;
     S.pk = null;
     S.sheet = null;
-    if (v === 'cond' && !S.people.length) return;
+    if (v === 'cond' && !S.people.length) return render();
     if (v === 'cond' && S.role === 'guest' && !S.logged && !me().done) {
       S.sel = null;
       S.scr = 'cond';
       S.sheet = 'login';
-      return;
+      // v1.79 — 여기서 render 없이 끝나 아이폰에서 「내 조건 넣기」를 눌러도 화면이 안 바뀌던 진짜 원인
+      return render();
     }
     if (v === 'book') S.first = order()[0].r.id;
     if (v === 'book2') S.sheet = null;
@@ -8752,6 +8755,81 @@ document.addEventListener(
   });
   if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(fix, 60));
   window.addEventListener('scroll', () => setTimeout(fix, 0), { passive: true });
+})();
+
+// v1.79 — 점검 모드: 주소 끝에 ?dbg 를 붙이면 화면 위에 누른 자리 · 이벤트 · 오류를 보여 줌(아이폰에서만 안 눌리는 문제 원인 찾기용)
+(function () {
+  if (!/[?&]dbg/.test(location.search)) return;
+  const box = document.createElement('div');
+  box.id = 'dbg';
+  box.style.cssText =
+    'position:fixed;left:4px;right:4px;bottom:4px;z-index:99999;pointer-events:none;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.35 ui-monospace,Menlo,monospace;padding:6px 8px;border-radius:8px;white-space:pre-wrap;word-break:break-all;max-height:46vh;overflow:hidden';
+  document.documentElement.appendChild(box);
+  const dot = document.createElement('div');
+  dot.style.cssText =
+    'position:fixed;z-index:99998;pointer-events:none;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:7px;background:rgba(255,0,0,.7);display:none';
+  document.documentElement.appendChild(dot);
+  const L = [];
+  const d = el => {
+    if (!el || !el.tagName) return String(el);
+    const a = el.closest && el.closest('[data-a]');
+    return (
+      el.tagName.toLowerCase() +
+      (el.id ? '#' + el.id : '') +
+      (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '') +
+      (a ? ' [' + a.dataset.a + ']' : ' [-]')
+    );
+  };
+  const head = () => {
+    const v = window.visualViewport;
+    const sc = document.getElementById('sc');
+    return (
+      'v1.79 scr=' + S.scr + ' sheet=' + S.sheet + ' role=' + S.role + ' ppl=' + S.people.length +
+      '\nwinY=' + Math.round(scrollY) + ' bodyY=' + document.body.scrollTop + ' sc=' + (sc ? Math.round(sc.scrollTop) : '-') +
+      ' ih=' + innerHeight + (v ? ' vv=' + Math.round(v.offsetTop) + '/' + Math.round(v.height) + ' x' + v.scale.toFixed(2) : '')
+    );
+  };
+  const show = () => (box.textContent = head() + '\n' + L.join('\n'));
+  const log = t => {
+    L.push(((performance.now() / 1000) % 100).toFixed(2) + ' ' + t);
+    if (L.length > 10) L.shift();
+    show();
+  };
+  const at = (x, y) => d(document.elementFromPoint(x, y));
+  ['pointerdown', 'pointerup', 'pointercancel'].forEach(n =>
+    document.addEventListener(
+      n,
+      e => {
+        if (n === 'pointerdown') {
+          dot.style.left = e.clientX + 'px';
+          dot.style.top = e.clientY + 'px';
+          dot.style.display = 'block';
+        }
+        log(n.replace('pointer', 'p.') + ' ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' ' + d(e.target) + (n === 'pointerdown' ? ' | 그 자리: ' + at(e.clientX, e.clientY) : ''));
+      },
+      true
+    )
+  );
+  ['touchstart', 'touchend', 'touchcancel'].forEach(n =>
+    document.addEventListener(n, e => log(n.replace('touch', 't.') + ' n=' + e.touches.length + (e.defaultPrevented ? ' 막힘' : '')), { capture: true, passive: true })
+  );
+  document.addEventListener('click', e => log('CLICK ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' ' + d(e.target)), true);
+  window.addEventListener('error', e => log('오류: ' + e.message + ' @' + e.lineno));
+  window.addEventListener('unhandledrejection', e => log('오류(p): ' + (e.reason && e.reason.message)));
+  const a0 = act;
+  act = function (a) {
+    log('act ' + a);
+    try {
+      return a0.apply(this, arguments);
+    } catch (er) {
+      log('act 오류: ' + er.message);
+      throw er;
+    } finally {
+      setTimeout(() => log('→ scr=' + S.scr + ' sheet=' + S.sheet), 0);
+    }
+  };
+  setInterval(show, 500);
+  show();
 })();
 </script>
 </body></html>
