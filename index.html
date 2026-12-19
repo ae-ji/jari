@@ -2598,6 +2598,7 @@ body.nodemo #demo {
   text-align: center;
 }
 .ivc .ied {
+  cursor: pointer;
   position: absolute;
   right: 8px;
   top: 8px;
@@ -2758,7 +2759,7 @@ body.nodemo #demo {
   margin-left: 8px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--mute);
 }
 /* 상세보기 */
 .dhero {
@@ -4602,6 +4603,7 @@ select {
 <body><div id="demo"></div><div id="wrap"><div class="ph" id="ph"></div></div>
 <script>
 // v1.78 (2026-12-19) — 아이폰에서 단톡방 「내 조건 넣기」가 여전히 안 눌림(v1.77 반영 뒤 제보). 캡처에서 맨 위 머리말이 안 보여 페이지가 약 50px 밀린 채로 봄 → ① 휴대폰 폭에서 html · body 스크롤 막음 ② 키보드가 내려간 뒤(focusout · 화면 높이 바뀜 · 페이지 스크롤) 맨 위로 되돌림
+// v1.78 ③ 모임 만들기 인원 옆 「2 ~ 8명」 글자 gray-500(--mute #868686) ④ 초대장 연필(모임 정보 고치기)이 아무 동작 없던 것 → 만든 사람만 보이고, 누르면 「모임 정보 고치기」(인원은 잠금 · 「저장하기」 → 초대장 + 알림, 식당 정하는 날 다시 계산). 초대받은 사람에겐 연필 안 보임
 // v1.77 (2026-12-19, 한 번에 반영) — 아이폰 테스트 뒤 고친 것 다섯 가지:
 //   ① 스크롤해도 머리말 고정(2026-12-19): 홈 머리말(로고 · 알림)과 초대장 머리말이 내용과 같이 올라가던 것을 고정. 초대장 머리말은 리본 그림 위라 처음엔 투명, 내리면 흰 바탕
 //   ② 추천 지도 아래 창(2026-12-19): 「추천 리스트」 줄을 끌어도 창이 올라오고 내려감(전에는 맨 위 가는 손잡이 16px만 됨). 손잡이를 톡 누르면 창이 올라온 뒤 같은 누름이 새 카드에 떨어져 식당 상세로 넘어가던 것 막음
@@ -5751,6 +5753,13 @@ const meetMiss = () => {
   else if (mt.place === 'fix' && !String(mt.where || '').trim()) ms.push('모이는 장소');
   return ms;
 };
+// 마감(d1)·식당 정하는 날(d2) 계산 — 링크 만들 때와 모임 정보 고칠 때 같이 쓴다
+const meetDl = mt => {
+  mt.d1 = ((mt.d1d || '') + ' ' + (mt.d1t || '')).trim();
+  mt.d2 =
+    ((mt.d2d || '') + ' ' + (mt.d2t || '')).trim() ||
+    (prevD(mt.date) ? prevD(mt.date) + ' 21:00' : '모임 전날 21:00');
+};
 const mkSync = () => {
   const b = document.getElementById('mk'),
     h = document.getElementById('mkh');
@@ -5758,7 +5767,7 @@ const mkSync = () => {
   const ms = meetMiss();
   b.classList.toggle('off', !!ms.length);
   if (ms.length) b.removeAttribute('data-a');
-  else b.setAttribute('data-a', 'sheet:link');
+  else b.setAttribute('data-a', S.edm ? 'msave' : 'sheet:link');
   if (h) h.textContent = ms.length ? '필수 사항을 입력해주세요.' : '';
 };
 let whReady = false;
@@ -6001,6 +6010,7 @@ function act0(k, v, m) {
     S.acc = null;
   if (k === 'go') {
     const fromSent = S.sheet === 'sentok';
+    S.edm = false;
     S.pk = null;
     S.sheet = null;
     if (v === 'cond' && !S.people.length) return;
@@ -6088,7 +6098,23 @@ function act0(k, v, m) {
     S.booker = S.me;
     note(`${rOf(S.final).name} 예약이 완료됐어요. 시간이 ${v}로 바뀌었어요. ${S.meet.date} · ${S.meet.n}명`);
     S.scr = 'done';
+  } else if (k === 'edm') {
+    // 초대장 연필 — 만든 사람만, 모임 정보 고치기 화면으로
+    if (S.role !== 'host') return;
+    S.edm = true;
+    S.pk = null;
+    S.sheet = null;
+    S.err = '';
+    S.scr = 'meet';
+  } else if (k === 'msave') {
+    if (meetMiss().length) return render();
+    meetDl(S.meet);
+    S.edm = false;
+    S.pk = null;
+    S.scr = 'cond';
+    toast('모임 정보를 바꿨어요');
   } else if (k === 'n') {
+    if (S.edm) return;
     S.meet.n = Math.max(2, Math.min(8, S.meet.n + +v));
     mkPeople();
   } else if (k === 'place') {
@@ -6152,10 +6178,7 @@ function act0(k, v, m) {
         return;
       }
       S.err = '';
-      mt.d1 = ((mt.d1d || '') + ' ' + (mt.d1t || '')).trim();
-      mt.d2 =
-        ((mt.d2d || '') + ' ' + (mt.d2t || '')).trim() ||
-        (prevD(mt.date) ? prevD(mt.date) + ' 21:00' : '모임 전날 21:00');
+      meetDl(mt);
     }
     S.sheet = v || null;
     S.linkMsg = '';
@@ -7163,9 +7186,10 @@ V.start = (
 
 V.meet = function () {
   const mt = S.meet,
-    ms = meetMiss();
+    ms = meetMiss(),
+    ed = !!S.edm;
   return (
-    hdr('모임 만들기', backA('home'), bellA()) +
+    hdr(ed ? '모임 정보 고치기' : '모임 만들기', backA(ed ? 'cond' : 'home'), bellA()) +
     (`<div class="lb">모임 이름<span class="req">필수</span></div>` +
       `<input class="fi" data-m="name" value="${esc(mt.name)}" placeholder="모임 이름을 입력해주세요.">
  <div class="lb">날짜 · 시간<span class="req">필수</span>` +
@@ -7173,9 +7197,9 @@ V.meet = function () {
       `<input class="fi" data-m="time" value="${esc(mt.time)}" placeholder="시간 선택" readonly inputmode="none">` +
       `</div>${pkV('date')}
  <div class="lb">인원<span class="req">필수</span>` +
-      `</div><div class="stpr"><span class="sb2${mt.n <= 2 ? ' off' : ''}" data-a="n:-1" aria-label="한 명 빼기">${MINC}</span>` +
-      `<b>${mt.n ? mt.n + ' 명' : '-'}</b><span class="sb2${mt.n >= 8 ? ' off' : ''}" data-a="n:1" aria-label="한 명 더하기">${PLUSC}</span>` +
-      `<span class="rng">2 ~ 8명</span></div>
+      `</div><div class="stpr"><span class="sb2${ed || mt.n <= 2 ? ' off' : ''}"${ed ? '' : ' data-a="n:-1"'} aria-label="한 명 빼기">${MINC}</span>` +
+      `<b>${mt.n ? mt.n + ' 명' : '-'}</b><span class="sb2${ed || mt.n >= 8 ? ' off' : ''}"${ed ? '' : ' data-a="n:1"'} aria-label="한 명 더하기">${PLUSC}</span>` +
+      `<span class="rng">${ed ? '초대 뒤엔 바꿀 수 없어요' : '2 ~ 8명'}</span></div>
  <div class="lb">모이는 곳<span class="req">필수</span>` +
       `</div><div class="chips gr"><span class="c${mt.place === 'mid' ? ' on' : ''}" data-a="place:mid">중간에서 만나요</span>` +
       `<span class="c${mt.place === 'fix' ? ' on' : ''}" data-a="place:fix">정해져 있어요</span>` +
@@ -7189,7 +7213,7 @@ V.meet = function () {
  <div class="fxw" style="display:flex;flex-direction:column;gap:8px">` +
       `${S.dl.includes('d2') ? '' : `<div class="hint mk21">정하지 않으면 모임 전날 21:00에 정해져요.</div>`}` +
       `<div class="hint" id="mkh" style="color:#868686">${ms.length ? '필수 사항을 입력해주세요.' : ''}</div>` +
-      `<div id="mk" class="btn p${ms.length ? ' off' : ''}"${ms.length ? '' : ' data-a="sheet:link"'}>초대 링크 만들기</div></div>`)
+      `<div id="mk" class="btn p${ms.length ? ' off' : ''}"${ms.length ? '' : ` data-a="${ed ? 'msave' : 'sheet:link'}"`}>${ed ? '저장하기' : '초대 링크 만들기'}</div></div>`)
   );
 };
 
@@ -7208,7 +7232,7 @@ V.cond = function () {
   return (
     `<div class="inv"><img class="rib" src="프로토타입_이미지/ribbon.svg" alt="">${hdr('초대장', backA(bk), `<span class="ib" data-a="go:${S.role === 'host' ? 'home' : bk}" aria-label="닫기">${XX}</span>`, 'tr')}<div class="ivt">${S.role === 'host' ? '초대장을 발송했어요!' : '초대장이 도착했어요!'}</div>
  <div class="ivc">` +
-    `<span class="ied" aria-label="모임 정보 고치기">${PEN}</span>` +
+    (S.role === 'host' ? `<span class="ied" data-a="edm" aria-label="모임 정보 고치기">${PEN}</span>` : '') +
     `<div class="iv1">YOU’RE INVITED</div><div class="iv2">${esc(S.meet.name)}</div>` +
     `<div class="iv3">${esc(S.meet.date)} ${esc(S.meet.time)} · ${n}명</div>` +
     `<div class="iv4">모이는 곳 · ${S.meet.place === 'fix' ? esc(S.meet.where) : '중간에서 만나요'}</div>
