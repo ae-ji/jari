@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.80</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>자리 (JARI) — 프로토타입 v1.81</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root {
   --ink: #16181d;
@@ -4607,6 +4607,7 @@ select {
 </head>
 <body><div id="demo"></div><div id="wrap"><div class="ph" id="ph"></div></div>
 <script>
+// v1.81 (2026-12-19) — 상세보기: 내가 완료한 뒤 모두 완료할 때까지 아래 버튼이 「목록으로」 하나였던 것 → 추천 목록과 같게 「N명이 아직 고르고 있어요」 + [홈으로 이동 | 찜 바꾸기](v1.77 ⑬ 결정을 상세에도)
 // v1.80 (2026-12-19) — 모임 만들기 「필수 사항을 입력해주세요.」: 회색(#868686) → danger(--req) · 미디움(500), 첫 화면 이름 안내와 같은 규칙
 // v1.79 초대받은 사람 「내 조건 넣기」 안 눌림 — 진짜 원인: 로그인 전 초대받은 사람이 누르면 상태(초대장 + 로그인 창)만 바꾸고 render 없이 return → 화면 그대로. 다른 일(알림 · 시간)로 다시 그려질 때만 넘어가서 PC 점검에선 가끔 되는 것처럼 보였음. return render()로 고침
 // v1.80 점검 모드: 판이 아래 버튼을 가려 못 누르던 것 → 기본 위 · 작게(6줄), 오른쪽 단추로 위/아래/숨김
@@ -7417,6 +7418,8 @@ V.detail = function () {
       zb = `<div class="btn s" style="margin-top:0" data-a="zz:${r.id}">${zl.includes(S.me) ? '찜했어요' : '찜하기'}</div>`;
     if (canBook() && !notReady())
       return two(zb, `<div class="btn p" style="margin-top:0" data-a="tobook:${r.id}">이 식당으로 예약</div>`);
+    // v1.81 — 내가 완료한 뒤 모두 완료할 때까지는 추천 목록 아래 줄(⑬)과 같게: 안내 + [홈으로 이동 | 찜 바꾸기]
+    if (notReady() && me() && me().fin) return fixB();
     // v1.77 — 찜한 뒤에는 아래 버튼이 「목록으로」(추천 목록으로 돌아감). 찜 취소는 위 하트로. 돌아갈 추천 목록이 없으면 예전처럼 찜 버튼
     const toList = zl.includes(S.me) && (S.back === 'reco' || (S.people.length && me()));
     return (
@@ -8811,7 +8814,7 @@ document.addEventListener(
     const v = window.visualViewport;
     const sc = document.getElementById('sc');
     return (
-      'v1.80 scr=' + S.scr + ' sheet=' + S.sheet + ' role=' + S.role + ' ppl=' + S.people.length +
+      'v1.81 scr=' + S.scr + ' sheet=' + S.sheet + ' role=' + S.role + ' ppl=' + S.people.length +
       '\nwinY=' + Math.round(scrollY) + ' bodyY=' + document.body.scrollTop + ' sc=' + (sc ? Math.round(sc.scrollTop) : '-') +
       ' ih=' + innerHeight + (v ? ' vv=' + Math.round(v.offsetTop) + '/' + Math.round(v.height) + ' x' + v.scale.toFixed(2) : '')
     );
